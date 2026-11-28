@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\GoogleFormsService;
 use App\Services\ResearchSettings;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use RuntimeException;
 
@@ -25,6 +26,11 @@ class GoogleSurveyController extends Controller
         $data = $request->validate([
             'school' => ['required', Rule::in(array_column($settings->schools(), 'code'))],
             'group' => ['required', Rule::in(array_keys(config('research.groups')))],
+        ], [
+            'school.required' => 'Vui lòng chọn trường tham gia.',
+            'school.in' => 'Trường đã chọn không còn trong danh sách.',
+            'group.required' => 'Vui lòng chọn nhóm đối tượng tham gia.',
+            'group.in' => 'Nhóm đã chọn không còn trong danh sách.',
         ]);
 
         if (! $settings->assignment($data['school'], $data['group'])) {
@@ -44,6 +50,7 @@ class GoogleSurveyController extends Controller
         $assignment = $settings->assignment($schoolCode, $group);
 
         abort_unless($school && $assignment && isset(config('research.groups')[$group]), 404);
+        abort_unless(config('research.google_sync_enabled'), 503);
 
         return view('survey.google', [
             'research' => $settings->research(),
@@ -73,13 +80,26 @@ class GoogleSurveyController extends Controller
             'group' => ['required', Rule::in(array_keys(config('research.groups')))],
             'consent' => ['accepted'],
             'use' => ['required', Rule::in(['yes', 'no'])],
-            'level' => ['nullable', 'required_if:use,yes', Rule::in(['1', '2', '3', '4', '5'])],
+            'level' => ['exclude_unless:use,yes', 'required', Rule::in(['1', '2', '3', '4', '5'])],
             'total' => ['required', 'integer', 'min:0', 'max:100'],
-            'digital' => ['nullable', 'required_if:use,yes', 'integer', 'min:0', 'max:100', 'lte:total'],
+            'digital' => ['exclude_unless:use,yes', 'required', 'integer', 'min:0', 'max:100', 'lte:total'],
             'note' => ['nullable', 'string', 'max:1000'],
         ], [
             'consent.accepted' => 'Bạn cần xác nhận đồng ý trước khi gửi khảo sát.',
+            'use.required' => 'Vui lòng chọn một phương án.',
+            'use.in' => 'Phương án đã chọn không còn hợp lệ.',
+            'level.required' => 'Vui lòng chọn mức độ.',
+            'level.in' => 'Mức độ đã chọn không còn hợp lệ.',
+            'total.required' => 'Vui lòng nhập tổng số buổi.',
+            'digital.required' => 'Vui lòng nhập số buổi sử dụng công cụ số.',
+            'total.integer' => 'Vui lòng nhập số nguyên.',
+            'digital.integer' => 'Vui lòng nhập số nguyên.',
+            'total.min' => 'Tổng số buổi phải từ 0 đến 100.',
+            'total.max' => 'Tổng số buổi phải từ 0 đến 100.',
+            'digital.min' => 'Số buổi phải từ 0 đến 100.',
+            'digital.max' => 'Số buổi phải từ 0 đến 100.',
             'digital.lte' => 'Số buổi sử dụng công cụ số không được lớn hơn tổng số buổi.',
+            'note.max' => 'Góp ý tối đa 1.000 ký tự.',
         ]);
 
         $assignment = $settings->assignment($data['school'], $data['group']);
@@ -96,18 +116,22 @@ class GoogleSurveyController extends Controller
                 'note' => $data['note'] ?? null,
             ]);
         } catch (RuntimeException $exception) {
-            return back()->withInput($request->only(['school', 'group']))->withErrors(['submit' => $exception->getMessage()]);
+            return redirect()->route('survey.show', ['school'=>$data['school'], 'group'=>$data['group']])
+                ->withInput(Arr::except($data, ['consent']))
+                ->withErrors(['submit' => $exception->getMessage()]);
         }
 
-        $request->session()->flash('completed_draft_key', 'researchflow-draft-'.$data['school'].'-'.$data['group']);
+        $request->session()->flash('survey_completed', true);
         return redirect()->route('survey.thanks');
     }
 
     public function thanks(Request $request)
     {
-        return view('survey.thanks', [
-            'completedDraftKey' => (string) $request->session()->get('completed_draft_key', ''),
-        ]);
+        if (! $request->session()->pull('survey_completed', false)) {
+            return redirect()->route('home');
+        }
+
+        return view('survey.thanks');
     }
 
     private function submitImported(
@@ -144,6 +168,9 @@ class GoogleSurveyController extends Controller
         $data = $request->validate($rules, [
             'consent.accepted' => 'Bạn cần xác nhận đồng ý trước khi gửi khảo sát.',
             'answer.*.required' => 'Vui lòng trả lời đầy đủ các câu hỏi bắt buộc.',
+            'answer.*.in' => 'Phương án đã chọn không còn hợp lệ.',
+            'answer.*.*.in' => 'Một trong các phương án đã chọn không còn hợp lệ.',
+            'answer.*.max' => 'Câu trả lời vượt quá độ dài hoặc số lựa chọn cho phép.',
         ]);
 
         try {
@@ -154,10 +181,11 @@ class GoogleSurveyController extends Controller
                 $data['answer'] ?? []
             );
         } catch (RuntimeException $exception) {
-            return back()->withErrors(['submit' => $exception->getMessage()]);
+            return redirect()->route('survey.show', ['school'=>$data['school'], 'group'=>$data['group']])
+                ->withInput(['answer' => $data['answer'] ?? []])->withErrors(['submit' => $exception->getMessage()]);
         }
 
-        $request->session()->flash('completed_draft_key', 'researchflow-draft-'.$data['school'].'-'.$data['group']);
+        $request->session()->flash('survey_completed', true);
         return redirect()->route('survey.thanks');
     }
 }

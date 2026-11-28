@@ -1,13 +1,13 @@
-@extends('google_layout')
-@section('title', 'Cảm ơn bạn')
+@extends('participant_layout')
+@section('title', 'Khảo sát đã hoàn tất')
 @section('content')
-<section class="card" style="max-width:680px;margin:60px auto;text-align:center;padding:45px">
-    <div style="font-size:60px;color:#237a4b">✓</div>
-    <h1>Cảm ơn bạn đã hoàn thành khảo sát</h1>
-    <p class="muted">Câu trả lời đã được gửi đến Google Forms. Website ResearchFlow không lưu bản sao trong database.</p>
-    <a class="btn" href="{{ route('home') }}">Trở về trang giới thiệu</a>
-</section>
-@if(!empty($completedDraftKey))
-<script>try{localStorage.removeItem(@json($completedDraftKey));}catch(e){}</script>
-@endif
+<div class="shell outcome-shell">
+    <section class="panel outcome">
+        <span class="outcome-mark" aria-hidden="true">✓</span>
+        <p class="eyebrow">Khảo sát đã hoàn tất</p>
+        <h1>Cảm ơn bạn đã hoàn thành khảo sát</h1>
+        <p>Câu trả lời của bạn đã được gửi đến Google Forms. Bạn có thể đóng trang này hoặc trở về trang giới thiệu.</p>
+        <a class="button" href="{{ route('home') }}">Trở về trang giới thiệu <span aria-hidden="true">→</span></a>
+    </section>
+</div>
 @endsection

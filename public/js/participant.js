@@ -1,0 +1,193 @@
+(() => {
+    const invalidStart = document.querySelector('[data-start-errors] [aria-invalid="true"]');
+    invalidStart?.focus();
+
+    const form = document.querySelector('[data-survey]');
+    if (!form) return;
+
+    const steps = [...form.querySelectorAll('[data-step]')];
+    const review = form.querySelector('[data-review]');
+    const reviewList = form.querySelector('[data-review-list]');
+    const progress = form.querySelector('[data-progress]');
+    const progressText = form.querySelector('[data-progress-text]');
+    const back = form.querySelector('[data-back]');
+    const next = form.querySelector('[data-next]');
+    const send = form.querySelector('[data-send]');
+    const serverError = form.querySelector('[data-server-error]');
+    const networkError = form.querySelector('[data-network-error]');
+    const submitStatus = form.querySelector('[data-submit-status]');
+    const questionsIn = step => [...step.querySelectorAll('[data-question]')].filter(question => !question.hidden);
+    const controlsIn = question => [...question.querySelectorAll('input, textarea, select')].filter(control => !control.disabled);
+    let current = steps[0];
+    let submitting = false;
+    form.noValidate = true;
+    progress.hidden = false;
+
+    function setQuestionError(question, message) {
+        const error = question.querySelector('[data-field-error]');
+        error.textContent = message;
+        error.hidden = !message;
+        controlsIn(question).forEach(control => {
+            if (message) control.setAttribute('aria-invalid', 'true');
+            else control.removeAttribute('aria-invalid');
+        });
+    }
+
+    function updateBranches() {
+        const use = form.querySelector('[name="use"]:checked')?.value;
+        form.querySelectorAll('[data-when-use]').forEach(question => {
+            const active = use === question.dataset.whenUse;
+            question.hidden = !active;
+            question.querySelectorAll('select, input').forEach(control => {
+                control.disabled = !active;
+                control.required = active;
+                if (!active) control.removeAttribute('aria-invalid');
+            });
+            if (!active) setQuestionError(question, '');
+        });
+    }
+
+    function activeSteps() {
+        return steps.filter(step => step === review || questionsIn(step).length > 0);
+    }
+
+    function answersOf(question) {
+        return controlsIn(question).flatMap(control => {
+            if (['checkbox', 'radio'].includes(control.type)) {
+                return control.checked ? [control.closest('label').querySelector('span').textContent.trim()] : [];
+            }
+            if (!control.value.trim()) return [];
+            return [control.tagName === 'SELECT' ? control.selectedOptions[0].textContent.trim() : control.value];
+        });
+    }
+
+    function renderReview() {
+        reviewList.replaceChildren();
+        activeSteps().slice(1, -1).forEach(step => {
+            questionsIn(step).forEach(question => {
+                const row = document.createElement('div');
+                row.className = 'review-row';
+                const copy = document.createElement('div');
+                const title = document.createElement('p');
+                title.className = 'review-title';
+                title.textContent = question.querySelector('[data-question-title]').textContent;
+                const answer = document.createElement('p');
+                answer.textContent = answersOf(question).join(' · ') || 'Chưa trả lời';
+                copy.append(title, answer);
+                const edit = document.createElement('button');
+                edit.type = 'button';
+                edit.className = 'text-link';
+                edit.textContent = 'Sửa';
+                edit.setAttribute('aria-label', 'Sửa câu hỏi: '+title.textContent);
+                edit.addEventListener('click', () => show(step, controlsIn(question)[0]));
+                row.append(copy, edit);
+                reviewList.append(row);
+            });
+        });
+    }
+
+    function show(step, focus = null) {
+        const available = activeSteps();
+        current = step;
+        steps.forEach(item => { item.hidden = item !== current; });
+        const position = available.indexOf(current) + 1;
+        const section = current.classList.contains('question-step');
+        const sectionNumber = available.filter(item => item.classList.contains('question-step')).indexOf(current) + 1;
+        const title = section ? 'Phần '+sectionNumber : current.dataset.title;
+        progressText.textContent = 'Bước '+position+' / '+available.length+' · '+title;
+        const bar = progress.querySelector('progress');
+        bar.max = available.length;
+        bar.value = position;
+        back.hidden = current === available[0];
+        next.hidden = current === review;
+        send.hidden = current !== review;
+        if (current === review) renderReview();
+        focus?.focus();
+    }
+
+    function validationMessage(question) {
+        const controls = controlsIn(question);
+        const first = controls[0];
+        if (question.hasAttribute('data-required') && first?.type === 'checkbox' && !controls.some(control => control.checked)) {
+            return 'Chọn ít nhất một phương án để tiếp tục.';
+        }
+        const invalid = controls.find(control => !control.validity.valid);
+        if (invalid?.validity.valueMissing) {
+            return invalid.name === 'consent' ? 'Bạn cần xác nhận đồng ý để tiếp tục.' : 'Vui lòng trả lời câu hỏi này.';
+        }
+        if (invalid) {
+            return invalid.type === 'number' ? 'Nhập một số nguyên từ 0 đến 100.' : 'Kiểm tra lại câu trả lời này.';
+        }
+        if (first?.name === 'digital' && Number(first.value) > Number(form.elements.namedItem('total').value)) {
+            return 'Số buổi sử dụng công cụ số không được lớn hơn tổng số buổi.';
+        }
+        return '';
+    }
+
+    function firstInvalid(step) {
+        let first = null;
+        for (const question of questionsIn(step)) {
+            const message = validationMessage(question);
+            setQuestionError(question, message);
+            if (message && !first) first = controlsIn(question)[0];
+        }
+        return first;
+    }
+
+    next.addEventListener('click', () => {
+        const invalid = firstInvalid(current);
+        if (invalid) { invalid.focus(); return; }
+        const available = activeSteps();
+        const following = available[available.indexOf(current) + 1];
+        show(following, following.querySelector('h2'));
+    });
+
+    back.addEventListener('click', () => {
+        const available = activeSteps();
+        const previous = available[available.indexOf(current) - 1];
+        show(previous, previous.querySelector('h2'));
+    });
+
+    function updateQuestion(event) {
+        if (event.target.name === 'use') updateBranches();
+        const question = event.target.closest('[data-question]');
+        if (question?.querySelector('[aria-invalid="true"]')) setQuestionError(question, validationMessage(question));
+    }
+    form.addEventListener('input', updateQuestion);
+    form.addEventListener('change', updateQuestion);
+
+    form.addEventListener('submit', event => {
+        if (submitting || current !== review) { event.preventDefault(); return; }
+        for (const step of activeSteps().slice(0, -1)) {
+            const invalid = firstInvalid(step);
+            if (!invalid) continue;
+            event.preventDefault();
+            show(step, invalid);
+            return;
+        }
+        if (navigator.onLine === false) {
+            event.preventDefault();
+            networkError.hidden = false;
+            networkError.focus();
+            return;
+        }
+        networkError.hidden = true;
+        submitting = true;
+        send.disabled = true;
+        back.disabled = true;
+        submitStatus.textContent = 'Đang gửi câu trả lời…';
+    });
+
+    addEventListener('pageshow', () => {
+        submitting = false;
+        send.disabled = false;
+        back.disabled = false;
+        submitStatus.textContent = '';
+    });
+    addEventListener('online', () => { networkError.hidden = true; });
+
+    updateBranches();
+    const invalid = form.querySelector('[data-question]:not([hidden]) [aria-invalid="true"]');
+    const start = invalid?.closest('[data-step]') || (form.hasAttribute('data-returned') && serverError ? review : steps[0]);
+    show(start, invalid || serverError);
+})();

@@ -92,7 +92,7 @@ class GoogleFormsService
     private function post(string $formId, array $payload): void
     {
         try {
-            $request = Http::timeout(15)->withHeaders(['User-Agent' => 'ResearchFlow/1.0']);
+            $request = Http::timeout(15)->withoutRedirecting()->withHeaders(['User-Agent' => 'ResearchFlow/1.0']);
             $hasMultipleValues = collect($payload)->contains(fn ($value) => is_array($value));
             if ($hasMultipleValues) {
                 $pairs = [];
@@ -112,7 +112,7 @@ class GoogleFormsService
             throw new RuntimeException('Không thể kết nối Google Forms. Vui lòng thử lại khi có mạng.', 0, $exception);
         }
 
-        if ($response->status() < 200 || $response->status() >= 400) {
+        if (! $response->successful()) {
             throw new RuntimeException('Google Forms từ chối câu trả lời. Kiểm tra Form ID, entry ID và trạng thái nhận phản hồi.');
         }
     }

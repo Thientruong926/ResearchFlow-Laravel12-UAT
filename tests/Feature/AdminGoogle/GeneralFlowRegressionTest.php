@@ -78,7 +78,11 @@ class GeneralFlowRegressionTest extends GoogleTestCase
             ->assertSee('Sinh viên')
             ->assertSee('Gửi câu trả lời')
             ->assertSee('data-when-use="yes"', false)
-            ->assertSee('researchflow-draft-HCMUE-student');
+            ->assertSee('data-progress', false)
+            ->assertSee('Đồng ý tham gia')
+            ->assertDontSee('researchflow-draft-HCMUE-student');
+
+        $this->get('/thank-you')->assertRedirect('/');
 
         // Validation: missing consent
         $this->post('/survey', [
@@ -131,6 +135,30 @@ class GeneralFlowRegressionTest extends GoogleTestCase
         $this->get('/thank-you')
             ->assertOk()
             ->assertSee('Cảm ơn bạn đã hoàn thành khảo sát');
+        $this->get('/thank-you')->assertRedirect('/');
+    }
+
+    public function test_hidden_answers_are_ignored_and_google_redirect_is_not_a_completion(): void
+    {
+        Http::fake([
+            '*forms/d/e/hcmue-form-student/formResponse*' => Http::response('', 302, ['Location' => 'https://accounts.google.com/']),
+        ]);
+
+        $this->post('/survey', [
+            'school' => 'HCMUE',
+            'group' => 'student',
+            'consent' => '1',
+            'use' => 'no',
+            'level' => 'invalid stale selection',
+            'total' => '10',
+            'digital' => '999',
+            'note' => 'Góp ý kiểm thử',
+        ])->assertRedirect(route('survey.show', ['school'=>'HCMUE', 'group'=>'student']))
+            ->assertSessionHasErrors('submit')
+            ->assertSessionHasInput('note', 'Góp ý kiểm thử');
+
+        Http::assertSentCount(1);
+        $this->get('/thank-you')->assertRedirect('/');
     }
 
     public function test_admin_auth_login_logout_and_rate_limiting(): void

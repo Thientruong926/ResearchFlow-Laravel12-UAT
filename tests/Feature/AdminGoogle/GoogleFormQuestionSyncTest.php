@@ -98,6 +98,29 @@ class GoogleFormQuestionSyncTest extends GoogleTestCase
         ])->assertSessionHasErrors('answer.201');
     }
 
+    public function test_imported_answers_are_restored_when_google_rejects_submission(): void
+    {
+        Http::fake([
+            'https://docs.google.com/forms/d/e/1FAIpQLDemoForm/viewform' => Http::response($this->publishedFormHtml(), 200),
+            'https://docs.google.com/forms/d/e/1FAIpQLDemoForm/formResponse' => Http::response('', 503),
+        ]);
+
+        $settings = app(ResearchSettings::class);
+        $this->withSession(['admin_authenticated' => true, 'admin_email' => 'admin@example.test'])
+            ->post('/admin/settings/assignments/SITE_01-student/sync', ['revision' => $settings->all()['_revision']]);
+
+        $survey = route('survey.show', ['school' => 'SITE_01', 'group' => 'student']);
+        $this->post('/survey', [
+            'school' => 'SITE_01',
+            'group' => 'student',
+            'consent' => '1',
+            'answer' => ['201' => 'Hài lòng', '202' => 'Dữ liệu demo'],
+        ])->assertRedirect($survey)->assertSessionHasErrors('submit');
+
+        $this->get($survey)->assertOk()->assertSee('Dữ liệu demo')->assertSee('Chưa gửi được câu trả lời.');
+        $this->get('/thank-you')->assertRedirect('/');
+    }
+
     private function publishedFormHtml(): string
     {
         $items = [
