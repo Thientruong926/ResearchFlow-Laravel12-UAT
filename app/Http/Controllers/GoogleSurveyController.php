@@ -13,7 +13,15 @@ class GoogleSurveyController extends Controller
 {
     public function home(ResearchSettings $settings)
     {
+        $surveyTitles = [];
+        foreach ($settings->assignments() as $assignment) {
+            if ($assignment['active'] ?? false) {
+                $surveyTitles[$assignment['school']][$assignment['group']] ??= trim($assignment['form_title'] ?? '');
+            }
+        }
+
         return view('portal.google_home', [
+            'surveyTitles' => $surveyTitles,
             'research' => $settings->research(),
             'schools' => $settings->schools(),
             'groups' => config('research.groups'),

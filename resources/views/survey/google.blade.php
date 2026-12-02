@@ -30,6 +30,9 @@
         <div class="survey-progress" data-progress hidden>
             <span aria-live="polite" data-progress-text></span>
             <progress aria-label="Tiến độ điền phiếu"></progress>
+            <div class="section-meter" data-section-meter hidden>
+                <span data-section-count></span><span class="answer-dots" aria-hidden="true"></span>
+            </div>
         </div>
         @if($errors->has('submit') || $errors->has('answer'))
             <div class="notice is-error" data-server-error role="alert" tabindex="-1">
@@ -78,7 +81,7 @@
 
         <div class="survey-actions">
             <button type="button" class="button secondary" data-back hidden>← Quay lại</button>
-            <button type="button" class="button" data-next hidden>Tiếp tục <span aria-hidden="true">→</span></button>
+            <button type="button" class="button" data-next hidden><span data-next-label>Tiếp tục</span> <span aria-hidden="true">→</span></button>
             <button type="submit" class="button" data-send>Gửi câu trả lời <span aria-hidden="true">→</span></button>
         </div>
         <p class="submit-status" data-submit-status role="status"></p>

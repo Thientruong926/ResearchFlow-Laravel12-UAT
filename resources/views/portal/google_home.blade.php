@@ -32,6 +32,7 @@
             </div>
             <div class="art-accent"></div>
         </div>
+        @include('partials.flow_lab')
     </section>
 
     <div class="home-grid">
@@ -46,7 +47,7 @@
             <p>Câu trả lời được chuyển đến Google Forms khi bạn chọn gửi.</p>
         </section>
 
-        <section class="panel start-panel" id="start" aria-labelledby="start-title">
+        <section class="panel start-panel" id="start" tabindex="-1" aria-labelledby="start-title">
             <p class="eyebrow">Chọn phiếu khảo sát</p>
             <h2 id="start-title">Bạn tham gia với vai trò nào?</h2>
             <p>Chọn trường và nhóm để mở phiếu phù hợp. Bạn sẽ đọc thông tin đồng ý tham gia trước khi trả lời.</p>
@@ -59,7 +60,7 @@
                 <select name="school" id="school" required aria-describedby="school-error" @if($errors->has('school')) aria-invalid="true" @endif>
                     <option value="">Chọn trường</option>
                     @foreach($schools as $school)
-                        <option value="{{ $school['code'] }}" @selected(old('school') === $school['code'])>{{ $school['name'] }}</option>
+                        <option data-surveys="{{ json_encode((object) ($surveyTitles[$school['code']] ?? []), JSON_UNESCAPED_UNICODE) }}" value="{{ $school['code'] }}" @selected(old('school') === $school['code'])>{{ $school['name'] }}</option>
                     @endforeach
                 </select>
                 @include('partials.participant_error', ['field'=>'school', 'errorId'=>'school-error'])
@@ -72,6 +73,10 @@
                     </div>
                     @include('partials.participant_error', ['field'=>'group', 'errorId'=>'group-error'])
                 </fieldset>
+                <div class="survey-ticket" data-ticket hidden>
+                    <span class="ticket-glyph" aria-hidden="true">↗</span>
+                    <div role="status"><strong data-ticket-title></strong><p data-ticket-meta></p></div>
+                </div>
                 <button class="button" type="submit">Tiếp tục đến phiếu khảo sát <span aria-hidden="true">→</span></button>
             </form>
         </section>
@@ -87,3 +92,7 @@
 </div>
 @if($errors->any())<script src="{{ asset('js/participant.js') }}" defer></script>@endif
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/home-motion.js') }}" defer></script>
+@endpush
