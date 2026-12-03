@@ -1,0 +1,342 @@
+.rf-thanks {
+    max-width: 1060px;
+    padding-top: clamp(1.3rem, 6vw, 4.75rem);
+}
+
+.rf-thanks__card {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+.rf-thanks__art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background:
+        radial-gradient(ellipse at 48% 44%, rgb(147 184 120 / .3), transparent 68%),
+        linear-gradient(145deg, #234f3a, var(--forest-dark) 82%);
+}
+
+.rf-thanks__motion-toggle,
+.rf-thanks__motion-control {
+    display: none;
+}
+
+.rf-thanks__illustration {
+    display: block;
+    width: min(90%, clamp(14rem, 60vw, 19rem));
+    height: auto;
+}
+
+.rf-thanks__body {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1.15rem;
+    min-width: 0;
+    padding: clamp(1.15rem, 4vw, 3.25rem);
+}
+
+.rf-thanks__heading {
+    display: grid;
+    justify-items: start;
+    gap: .75rem;
+}
+
+.rf-thanks__status {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .25rem .65rem;
+    border: 1px solid #dbe8d2;
+    border-radius: 2rem;
+    background: var(--mist);
+}
+
+.rf-thanks__status::before {
+    content: "";
+    flex: 0 0 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5e854d;
+}
+
+.rf-thanks__heading h1 {
+    color: var(--forest-dark);
+    font-size: clamp(1.8rem, 4.3vw, 2.9rem);
+    text-wrap: balance;
+}
+
+.rf-thanks__message {
+    max-width: 52ch;
+    color: var(--muted);
+    font-size: clamp(1rem, 1.3vw, 1.075rem);
+    line-height: 1.65;
+}
+
+.rf-thanks__slogan {
+    justify-self: stretch;
+    margin: 0;
+    padding: .9rem 1rem;
+    border: 1px solid #dbe8d0;
+    border-inline-start: 3px solid #91aa54;
+    border-radius: 0 12px 12px 0;
+    background: linear-gradient(110deg, #e7f0d7, var(--mist));
+    color: var(--forest-dark);
+    font-size: clamp(1.05rem, 2.2vw, 1.23rem);
+    font-weight: 700;
+    line-height: 1.45;
+    text-wrap: balance;
+}
+
+.rf-thanks__return {
+    max-width: 100%;
+}
+
+.rf-thanks__halo {
+    opacity: .32;
+}
+
+@media (min-width: 52rem) {
+    .rf-thanks__card {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+
+    .rf-thanks__illustration {
+        --rf-thanks-front-lift: -10px;
+        width: min(100%, 25rem);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .rf-thanks__motion-toggle,
+    .rf-thanks__motion-control {
+        position: absolute;
+        inset-block-start: .65rem;
+        inset-inline-end: .65rem;
+    }
+
+    .rf-thanks__motion-toggle {
+        display: block;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+    }
+
+    .rf-thanks__motion-control {
+        z-index: 1;
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border: 1px solid rgb(222 239 174 / .4);
+        border-radius: 50%;
+        background: var(--forest-dark);
+        color: var(--lime);
+        cursor: pointer;
+    }
+
+    .rf-thanks__motion-control:hover {
+        background: var(--forest);
+    }
+
+    .rf-thanks__motion-toggle:focus-visible + .rf-thanks__motion-control {
+        outline: 2px solid var(--lime);
+        outline-offset: 3px;
+    }
+
+    .rf-thanks__play-icon,
+    .rf-thanks__motion-toggle:checked + .rf-thanks__motion-control .rf-thanks__pause-icon {
+        display: none;
+    }
+
+    .rf-thanks__motion-toggle:checked + .rf-thanks__motion-control .rf-thanks__play-icon {
+        display: block;
+    }
+
+    .rf-thanks__orbit,
+    .rf-thanks__sheet,
+    .rf-thanks__seal,
+    .rf-thanks__halo,
+    .rf-thanks__pulse,
+    .rf-thanks__shadow,
+    .rf-thanks__paper-front,
+    .rf-thanks__paper-back,
+    .rf-thanks__star {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
+    .rf-thanks__orbit-track,
+    .rf-thanks__accents {
+        transform-box: view-box;
+        transform-origin: 180px 153px;
+    }
+
+    .rf-thanks__orbit {
+        animation: rf-thanks-scale-in .68s ease-out both;
+    }
+
+    .rf-thanks__orbit-track {
+        animation: rf-thanks-orbit 36s linear .68s infinite;
+    }
+
+    .rf-thanks__sheet {
+        animation: rf-thanks-sheet-in .64s cubic-bezier(.2, .7, .25, 1) both;
+    }
+
+    .rf-thanks__paper-front,
+    .rf-thanks__shadow {
+        animation: rf-thanks-float 4s ease-in-out .64s infinite;
+    }
+
+    .rf-thanks__shadow {
+        animation-name: rf-thanks-shadow;
+    }
+
+    .rf-thanks__paper-back {
+        animation: rf-thanks-drift-back 5s ease-in-out .9s infinite;
+    }
+
+    .rf-thanks__seal {
+        animation: rf-thanks-scale-in .33s ease-out .43s both;
+    }
+
+    .rf-thanks__seal-float {
+        animation: rf-thanks-bob 4.6s ease-in-out 1.16s infinite;
+    }
+
+    .rf-thanks__check {
+        stroke-dasharray: 1;
+        animation: rf-thanks-draw-check .48s ease-out .68s both;
+    }
+
+    .rf-thanks__halo {
+        animation: rf-thanks-halo-in .72s ease-out 1.13s both;
+    }
+
+    .rf-thanks__pulse {
+        animation: rf-thanks-pulse 5.4s ease-out 2.8s infinite;
+    }
+
+    .rf-thanks__spark {
+        transform-box: view-box;
+        transform-origin: center;
+        animation: rf-thanks-scale-in .58s cubic-bezier(.22, .8, .32, 1) both;
+    }
+
+    .rf-thanks__spark--top {
+        --rf-thanks-twinkle-duration: 4.7s;
+        --rf-thanks-twinkle-delay: 2.15s;
+        --rf-thanks-drift-duration: 8.6s;
+        animation-delay: 1.16s;
+    }
+
+    .rf-thanks__spark--left {
+        --rf-thanks-twinkle-duration: 5.3s;
+        --rf-thanks-twinkle-delay: 2.75s;
+        --rf-thanks-drift-duration: 7.8s;
+        animation-delay: 1.24s;
+    }
+
+    .rf-thanks__spark--bottom {
+        --rf-thanks-twinkle-duration: 5.9s;
+        --rf-thanks-twinkle-delay: 3.35s;
+        --rf-thanks-drift-duration: 9.4s;
+        animation-delay: 1.32s;
+    }
+
+    .rf-thanks__star {
+        animation: rf-thanks-twinkle var(--rf-thanks-twinkle-duration) ease-in-out var(--rf-thanks-twinkle-delay) infinite;
+    }
+
+    .rf-thanks__accents {
+        animation: rf-thanks-drift var(--rf-thanks-drift-duration) ease-in-out calc(var(--rf-thanks-twinkle-delay) + .35s) infinite;
+    }
+
+    .rf-thanks__motion-toggle:checked ~ .rf-thanks__illustration .rf-thanks__loop {
+        animation-play-state: paused;
+    }
+
+    .rf-thanks__heading {
+        animation: rf-thanks-rise-in .38s ease-out 1.19s both;
+    }
+
+    .rf-thanks__message {
+        animation: rf-thanks-rise-in .4s ease-out 1.6s both;
+    }
+
+    .rf-thanks__slogan {
+        animation: rf-thanks-rise-in .52s ease-out 2.03s both;
+    }
+
+    .rf-thanks__return {
+        transition: background-color .18s ease;
+    }
+}
+
+@keyframes rf-thanks-sheet-in {
+    from { opacity: 0; transform: translateY(16px) rotate(4deg); }
+    to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+@keyframes rf-thanks-rise-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rf-thanks-draw-check {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes rf-thanks-scale-in {
+    from { opacity: 0; transform: scale(.86); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes rf-thanks-halo-in {
+    from { opacity: 0; transform: scale(.9); }
+    38% { opacity: .66; }
+    to { opacity: .32; transform: scale(1.08); }
+}
+
+@keyframes rf-thanks-orbit {
+    to { transform: rotate(1turn); }
+}
+
+@keyframes rf-thanks-float {
+    50% { transform: translateY(var(--rf-thanks-front-lift, -13px)) rotate(-2.5deg); }
+}
+
+@keyframes rf-thanks-shadow {
+    50% { opacity: .26; transform: scale(.9, .82); }
+}
+
+@keyframes rf-thanks-drift-back {
+    50% { transform: translate(2px, 4px) rotate(1deg); }
+}
+
+@keyframes rf-thanks-bob {
+    50% { transform: translateY(-5px); }
+}
+
+@keyframes rf-thanks-pulse {
+    from { opacity: 0; transform: scale(.95); }
+    10% { opacity: .42; }
+    36%, to { opacity: 0; transform: scale(1.22); }
+}
+
+@keyframes rf-thanks-twinkle {
+    28% { opacity: .66; transform: scale(.92); }
+    58% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes rf-thanks-drift {
+    33% { transform: rotate(1.6deg); }
+    67% { transform: rotate(-1.6deg); }
+}
