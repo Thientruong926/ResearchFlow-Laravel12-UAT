@@ -20,6 +20,22 @@
     const controlsIn = question => [...question.querySelectorAll('input, textarea, select')].filter(control => !control.disabled);
     let current = steps[0];
     let submitting = false;
+    let editing = null;
+    let reviewSnapshot = new Map();
+    const meter = progress.querySelector('[data-section-meter]');
+
+    function updateMeter() {
+        meter.hidden = !current.classList.contains('question-step');
+        if (meter.hidden) return;
+        const filled = questionsIn(current).map(question => answersOf(question).length > 0);
+        meter.querySelector('[data-section-count]').textContent =
+            'Đã trả lời ' + filled.filter(Boolean).length + ' / ' + filled.length + ' câu trong phần này';
+        const dots = meter.querySelector('.answer-dots');
+        if (dots.children.length !== filled.length) {
+            dots.replaceChildren(...filled.map(() => document.createElement('i')));
+        }
+        filled.forEach((done, i) => dots.children[i].classList.toggle('filled', done));
+    }
     form.noValidate = true;
     progress.hidden = false;
 
@@ -62,6 +78,9 @@
     }
 
     function renderReview() {
+        const previous = reviewSnapshot;
+        reviewSnapshot = new Map();
+        let returnFocus = null;
         reviewList.replaceChildren();
         activeSteps().slice(1, -1).forEach(step => {
             questionsIn(step).forEach(question => {
@@ -72,22 +91,39 @@
                 title.className = 'review-title';
                 title.textContent = question.querySelector('[data-question-title]').textContent;
                 const answer = document.createElement('p');
-                answer.textContent = answersOf(question).join(' · ') || 'Chưa trả lời';
+                const values = answersOf(question);
+                const key = JSON.stringify(values);
+                reviewSnapshot.set(question, key);
+                answer.textContent = values.join(' · ') || 'Chưa trả lời';
+                if (editing && previous.get(question) !== key) {
+                    const mark = document.createElement('span');
+                    mark.className = 'review-updated';
+                    mark.textContent = 'Đã cập nhật';
+                    copy.append(mark);
+                    row.classList.add('was-edited');
+                }
                 copy.append(title, answer);
                 const edit = document.createElement('button');
                 edit.type = 'button';
                 edit.className = 'text-link';
                 edit.textContent = 'Sửa';
                 edit.setAttribute('aria-label', 'Sửa câu hỏi: '+title.textContent);
-                edit.addEventListener('click', () => show(step, controlsIn(question)[0]));
+                if (editing === question) returnFocus = edit;
+                edit.addEventListener('click', () => {
+                    editing = question;
+                    show(step, controlsIn(question)[0]);
+                });
                 row.append(copy, edit);
                 reviewList.append(row);
             });
         });
+        editing = null;
+        return returnFocus;
     }
 
     function show(step, focus = null) {
         const available = activeSteps();
+        const direction = steps.indexOf(step) - steps.indexOf(current);
         current = step;
         steps.forEach(item => { item.hidden = item !== current; });
         const position = available.indexOf(current) + 1;
@@ -101,8 +137,14 @@
         back.hidden = current === available[0];
         next.hidden = current === review;
         send.hidden = current !== review;
-        if (current === review) renderReview();
+        if (current === review) focus = renderReview() || focus;
+        next.querySelector('[data-next-label]').textContent = editing ? 'Trở lại bản xem trước' : 'Tiếp tục';
+        updateMeter();
         focus?.focus();
+        if (direction && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            current.animate([{opacity: .55, transform: 'translateX(' + Math.sign(direction) * 10 + 'px)'}, {opacity: 1, transform: 'none'}], 200);
+            focus?.closest('[data-question]')?.animate([{backgroundColor: '#deefae'}, {backgroundColor: 'transparent'}], 650);
+        }
     }
 
     function validationMessage(question) {
@@ -135,6 +177,14 @@
     }
 
     next.addEventListener('click', () => {
+        if (editing) {
+            for (const step of activeSteps().slice(0, -1)) {
+                const missing = firstInvalid(step);
+                if (missing) { show(step, missing); return; }
+            }
+            show(review, review.querySelector('h2'));
+            return;
+        }
         const invalid = firstInvalid(current);
         if (invalid) { invalid.focus(); return; }
         const available = activeSteps();
@@ -143,6 +193,7 @@
     });
 
     back.addEventListener('click', () => {
+        editing = null;
         const available = activeSteps();
         const previous = available[available.indexOf(current) - 1];
         show(previous, previous.querySelector('h2'));
@@ -150,6 +201,7 @@
 
     function updateQuestion(event) {
         if (event.target.name === 'use') updateBranches();
+        updateMeter();
         const question = event.target.closest('[data-question]');
         if (question?.querySelector('[aria-invalid="true"]')) setQuestionError(question, validationMessage(question));
     }

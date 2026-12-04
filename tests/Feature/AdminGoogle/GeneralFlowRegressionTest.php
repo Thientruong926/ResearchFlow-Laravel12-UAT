@@ -134,7 +134,9 @@ class GeneralFlowRegressionTest extends GoogleTestCase
 
         $this->get('/thank-you')
             ->assertOk()
-            ->assertSee('Cảm ơn bạn đã hoàn thành khảo sát');
+            ->assertSeeText('Xin chân thành cảm ơn!')
+            ->assertSeeText('Mỗi ý kiến đóng góp – Một bước tiến cho tri thức.')
+            ->assertSeeText('Trở về trang giới thiệu');
         $this->get('/thank-you')->assertRedirect('/');
     }
 
