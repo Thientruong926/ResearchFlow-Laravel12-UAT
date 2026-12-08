@@ -10,6 +10,8 @@
     const reviewList = form.querySelector('[data-review-list]');
     const progress = form.querySelector('[data-progress]');
     const progressText = form.querySelector('[data-progress-text]');
+    const progressPercent = form.querySelector('[data-progress-percent]');
+    const progressCheer = form.querySelector('[data-progress-cheer]');
     const back = form.querySelector('[data-back]');
     const next = form.querySelector('[data-next]');
     const send = form.querySelector('[data-send]');
@@ -22,20 +24,83 @@
     let submitting = false;
     let editing = null;
     let reviewSnapshot = new Map();
+    let stepReadyNotified = new WeakSet();
     const meter = progress.querySelector('[data-section-meter]');
 
-    function updateMeter() {
-        meter.hidden = !current.classList.contains('question-step');
-        if (meter.hidden) return;
-        const filled = questionsIn(current).map(question => answersOf(question).length > 0);
-        meter.querySelector('[data-section-count]').textContent =
-            'Đã trả lời ' + filled.filter(Boolean).length + ' / ' + filled.length + ' câu trong phần này';
-        const dots = meter.querySelector('.answer-dots');
-        if (dots.children.length !== filled.length) {
-            dots.replaceChildren(...filled.map(() => document.createElement('i')));
-        }
-        filled.forEach((done, i) => dots.children[i].classList.toggle('filled', done));
+    function syncAnsweredCards() {
+        questionsIn(current).forEach(question => {
+            if (!question.classList.contains('question')) return;
+            question.classList.toggle('is-answered', answersOf(question).length > 0);
+        });
     }
+
+    function stepRequiredComplete(step) {
+        const qs = questionsIn(step);
+        if (!qs.length) return false;
+        return qs.every(question => !question.hasAttribute('data-required') || answersOf(question).length > 0);
+    }
+
+    function updateProgressMood(position, total) {
+        const pct = Math.round((position / total) * 100);
+        if (progressPercent) progressPercent.textContent = pct + '%';
+        if (!progressCheer) return;
+        if (current === review) {
+            progressCheer.textContent = 'Chỉ còn bước kiểm tra và gửi!';
+        } else if (position === 1) {
+            progressCheer.textContent = 'Sẵn sàng khởi đầu';
+        } else if (pct >= 75) {
+            progressCheer.textContent = 'Sắp hoàn thành rồi';
+        } else if (pct >= 50) {
+            progressCheer.textContent = 'Đã qua nửa chặng đường';
+        } else {
+            progressCheer.textContent = 'Tiến độ đang rất tốt';
+        }
+    }
+
+    function updateMeter() {
+        syncAnsweredCards();
+        meter.hidden = !current.classList.contains('question-step');
+        if (!meter.hidden) {
+            const filled = questionsIn(current).map(question => answersOf(question).length > 0);
+            meter.querySelector('[data-section-count]').textContent =
+                'Đã trả lời ' + filled.filter(Boolean).length + ' / ' + filled.length + ' câu trong phần này';
+            const dots = meter.querySelector('.answer-dots');
+            if (dots.children.length !== filled.length) {
+                dots.replaceChildren(...filled.map(() => document.createElement('i')));
+            }
+            filled.forEach((done, i) => dots.children[i].classList.toggle('filled', done));
+        }
+
+        if (current !== review && stepRequiredComplete(current)) {
+            if (!stepReadyNotified.has(current)) {
+                stepReadyNotified.add(current);
+                next.classList.remove('is-ready');
+                void next.offsetWidth;
+                next.classList.add('is-ready');
+            }
+        } else {
+            stepReadyNotified.delete(current);
+            next.classList.remove('is-ready');
+        }
+    }
+
+    // Subtle live character counter for text & paragraph answers
+    form.querySelectorAll('textarea[maxlength], input[type="text"][maxlength]').forEach(field => {
+        const max = Number(field.getAttribute('maxlength'));
+        if (!max) return;
+        const counter = document.createElement('p');
+        counter.className = 'char-counter';
+        counter.hidden = true;
+        field.insertAdjacentElement('afterend', counter);
+        const refresh = () => {
+            const len = field.value.length;
+            counter.hidden = len === 0;
+            counter.textContent = len.toLocaleString('vi-VN') + ' / ' + max.toLocaleString('vi-VN') + ' ký tự';
+        };
+        field.addEventListener('input', refresh);
+        refresh();
+    });
+
     form.noValidate = true;
     progress.hidden = false;
 
@@ -131,6 +196,7 @@
         const sectionNumber = available.filter(item => item.classList.contains('question-step')).indexOf(current) + 1;
         const title = section ? 'Phần '+sectionNumber : current.dataset.title;
         progressText.textContent = 'Bước '+position+' / '+available.length+' · '+title;
+        updateProgressMood(position, available.length);
         const bar = progress.querySelector('progress');
         bar.max = available.length;
         bar.value = position;

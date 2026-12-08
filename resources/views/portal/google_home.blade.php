@@ -9,6 +9,7 @@
     <a class="text-link mobile-admin" href="{{ route('login') }}">Quản lý</a>
 @endsection
 @section('content')
+@include('partials.intro_stage')
 <div class="shell home-shell">
     <section class="hero" aria-labelledby="research-title">
         <div class="hero-copy">
@@ -20,19 +21,7 @@
                 <a class="text-link" href="#nghien-cuu">Đọc thông tin nghiên cứu</a>
             </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-            <div class="art-orbit"></div><div class="art-orbit inner"></div>
-            <div class="art-paper">
-                <div class="art-cap"><span></span><span></span><span></span></div>
-                <div class="art-heading"></div>
-                <div class="art-item"><i></i><b></b></div>
-                <div class="art-item art-selected"><i></i><b></b></div>
-                <div class="art-item"><i></i><b></b></div>
-                <div class="art-bottom"></div>
-            </div>
-            <div class="art-accent"></div>
-        </div>
-        @include('partials.flow_lab')
+        @include('partials.hero_video')
     </section>
 
     <div class="home-grid">
@@ -94,5 +83,6 @@
 @endsection
 
 @push('scripts')
+<script src="{{ asset('js/survey-intro.js') }}" defer></script>
 <script src="{{ asset('js/home-motion.js') }}" defer></script>
 @endpush

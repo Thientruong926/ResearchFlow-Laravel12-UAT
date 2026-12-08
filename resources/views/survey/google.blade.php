@@ -28,10 +28,16 @@
         <input type="hidden" name="school" value="{{ $school['code'] }}">
         <input type="hidden" name="group" value="{{ $group }}">
         <div class="survey-progress" data-progress hidden>
-            <span aria-live="polite" data-progress-text></span>
+            <div class="progress-top">
+                <span aria-live="polite" data-progress-text></span>
+                <span class="progress-percent" data-progress-percent></span>
+            </div>
             <progress aria-label="Tiến độ điền phiếu"></progress>
-            <div class="section-meter" data-section-meter hidden>
-                <span data-section-count></span><span class="answer-dots" aria-hidden="true"></span>
+            <div class="progress-foot">
+                <div class="section-meter" data-section-meter hidden>
+                    <span data-section-count></span><span class="answer-dots" aria-hidden="true"></span>
+                </div>
+                <span class="progress-cheer" data-progress-cheer></span>
             </div>
         </div>
         @if($errors->has('submit') || $errors->has('answer'))
