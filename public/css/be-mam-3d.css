@@ -1,0 +1,165 @@
+/* Floating 3D Bé Mầm Companion & Interactive Survey Garden */
+.rf-bemam-root {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    transition: opacity .35s ease;
+}
+
+.rf-bemam-root.is-cinema-hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.rf-bemam-fx {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.rf-bemam-actor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 156px;
+    height: 156px;
+    pointer-events: auto;
+    cursor: pointer;
+    border-radius: 50%;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    will-change: transform;
+}
+
+.rf-bemam-actor:focus-visible {
+    outline: 3px solid var(--focus, #583b9c);
+    outline-offset: -12px;
+}
+
+.rf-bemam-gl {
+    display: block;
+    width: 156px;
+    height: 156px;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 14px rgb(16 59 43 / .18));
+}
+
+.rf-bemam-shadow {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    width: 56px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgb(12 43 31 / .42) 0%, transparent 72%);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.rf-bemam-actor.is-fallback::before {
+    content: "🌱";
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-size: 3.1rem;
+    filter: drop-shadow(0 8px 12px rgb(16 59 43 / .22));
+}
+
+/* Tiny unobtrusive bottom-right control pills (icon-only, no text clutter) */
+.rf-bemam-dock {
+    position: fixed;
+    inset-inline-end: .9rem;
+    inset-block-end: .9rem;
+    z-index: 62;
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+    padding: .28rem;
+    border-radius: 999px;
+    border: 1px solid rgb(25 78 57 / .18);
+    background: rgb(255 255 255 / .86);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgb(16 59 43 / .12);
+    pointer-events: auto;
+}
+
+.rf-bemam-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    font-size: .95rem;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color .18s ease, transform .16s ease, opacity .18s ease;
+}
+
+.rf-bemam-btn:hover {
+    background: var(--mist, #edf3e7);
+    transform: scale(1.08);
+}
+
+.rf-bemam-btn.is-muted {
+    opacity: .48;
+    filter: grayscale(.7);
+}
+
+/* Interactive 1-5 Scale glow trail (lighting up 1..N like game stars!) */
+.scale-options .choice.is-lit {
+    border-color: #7ca86e;
+    background: linear-gradient(180deg, #f2f9e6, #e6f3d4);
+    color: var(--forest-dark, #103b2b);
+    font-weight: 700;
+}
+
+.scale-options .choice.is-lit:has(input:checked) {
+    background: linear-gradient(180deg, #e5f5c6, #d4eca9);
+    border-color: var(--forest, #194e39);
+}
+
+/* Live growing sprout badge inside sticky survey progress bar */
+.progress-garden {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+}
+
+.progress-sprout-svg {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    overflow: visible;
+}
+
+.progress-sprout-svg .ps-stem,
+.progress-sprout-svg .ps-leaf-l,
+.progress-sprout-svg .ps-leaf-r,
+.progress-sprout-svg .ps-flower {
+    transform-box: fill-box;
+    transition: transform .42s cubic-bezier(.22, 1, .36, 1), opacity .35s ease;
+}
+
+.progress-sprout-svg .ps-stem { transform-origin: 50% 100%; }
+.progress-sprout-svg .ps-leaf-l { transform-origin: 100% 100%; }
+.progress-sprout-svg .ps-leaf-r { transform-origin: 0% 100%; }
+.progress-sprout-svg .ps-flower { transform-origin: 50% 50%; }
+
+@media (max-width: 36rem) {
+    .rf-bemam-actor,
+    .rf-bemam-gl {
+        width: 118px;
+        height: 118px;
+    }
+
+    .rf-bemam-shadow {
+        width: 44px;
+        bottom: 18px;
+    }
+}
