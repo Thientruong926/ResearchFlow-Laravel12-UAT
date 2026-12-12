@@ -27,6 +27,10 @@ class GoogleFormsService
             throw new RuntimeException('Phiếu Google Forms chưa được cấu hình đầy đủ.');
         }
 
+        if (app()->isLocal() && ($assignment['demo_mode'] ?? false) === true) {
+            return;
+        }
+
         $this->post($formId, $payload);
     }
 
@@ -57,6 +61,10 @@ class GoogleFormsService
 
         if ($formId === '' || $payload === []) {
             throw new RuntimeException('Phiếu Google Forms chưa được đồng bộ đầy đủ.');
+        }
+
+        if (app()->isLocal() && ($assignment['demo_mode'] ?? false) === true) {
+            return;
         }
 
         $this->post($formId, $payload);

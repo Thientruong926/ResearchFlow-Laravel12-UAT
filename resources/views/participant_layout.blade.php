@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') · ResearchFlow</title>
     <link rel="stylesheet" href="{{ asset('css/participant.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/be-mam-3d.css') }}">
 </head>
 <body>
 <a class="skip-link" href="#main">Chuyển đến nội dung</a>
@@ -20,6 +21,7 @@
 <footer class="site-footer">
     <div class="shell"><span>ResearchFlow</span><span>Cổng khảo sát nghiên cứu</span>@yield('footer-actions')</div>
 </footer>
+<script src="{{ asset('js/be-mam-3d.js') }}" defer></script>
 @stack('scripts')
 </body>
 </html>

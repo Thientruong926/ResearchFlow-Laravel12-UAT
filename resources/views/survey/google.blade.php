@@ -28,10 +28,32 @@
         <input type="hidden" name="school" value="{{ $school['code'] }}">
         <input type="hidden" name="group" value="{{ $group }}">
         <div class="survey-progress" data-progress hidden>
-            <span aria-live="polite" data-progress-text></span>
+            <div class="progress-top">
+                <span aria-live="polite" data-progress-text></span>
+                <span class="progress-garden">
+                    <svg class="progress-sprout-svg" data-progress-sprout viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                        <ellipse cx="16" cy="27" rx="9" ry="2.6" fill="#d8e7d3"/>
+                        <path class="ps-stem" d="M16 26 V 13" stroke="#2c6b48" stroke-width="2.4" stroke-linecap="round"/>
+                        <path class="ps-leaf-l" d="M16 20 C 10 19, 8 14, 11 12 C 14 12, 16 16, 16 20 Z" fill="#63a858"/>
+                        <path class="ps-leaf-r" d="M16 18 C 22 17, 24 12, 21 10 C 18 10, 16 14, 16 18 Z" fill="#9bd36a"/>
+                        <g class="ps-flower">
+                            <circle cx="16" cy="8.5" r="2.6" fill="#ffd166"/>
+                            <circle cx="13.4" cy="10.2" r="2.2" fill="#fff3b0"/>
+                            <circle cx="18.6" cy="10.2" r="2.2" fill="#fff3b0"/>
+                            <circle cx="14.4" cy="6.6" r="2.2" fill="#ffd6e0"/>
+                            <circle cx="17.6" cy="6.6" r="2.2" fill="#ffd6e0"/>
+                            <circle cx="16" cy="9" r="1.9" fill="#f79d42"/>
+                        </g>
+                    </svg>
+                    <span class="progress-percent" data-progress-percent></span>
+                </span>
+            </div>
             <progress aria-label="Tiến độ điền phiếu"></progress>
-            <div class="section-meter" data-section-meter hidden>
-                <span data-section-count></span><span class="answer-dots" aria-hidden="true"></span>
+            <div class="progress-foot">
+                <div class="section-meter" data-section-meter hidden>
+                    <span data-section-count></span><span class="answer-dots" aria-hidden="true"></span>
+                </div>
+                <span class="progress-cheer" data-progress-cheer></span>
             </div>
         </div>
         @if($errors->has('submit') || $errors->has('answer'))

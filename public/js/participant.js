@@ -10,6 +10,9 @@
     const reviewList = form.querySelector('[data-review-list]');
     const progress = form.querySelector('[data-progress]');
     const progressText = form.querySelector('[data-progress-text]');
+    const progressPercent = form.querySelector('[data-progress-percent]');
+    const progressCheer = form.querySelector('[data-progress-cheer]');
+    const progressSprout = form.querySelector('[data-progress-sprout]');
     const back = form.querySelector('[data-back]');
     const next = form.querySelector('[data-next]');
     const send = form.querySelector('[data-send]');
@@ -22,20 +25,133 @@
     let submitting = false;
     let editing = null;
     let reviewSnapshot = new Map();
+    let stepReadyNotified = new WeakSet();
+    let answeredTracker = new WeakSet();
     const meter = progress.querySelector('[data-section-meter]');
 
-    function updateMeter() {
-        meter.hidden = !current.classList.contains('question-step');
-        if (meter.hidden) return;
-        const filled = questionsIn(current).map(question => answersOf(question).length > 0);
-        meter.querySelector('[data-section-count]').textContent =
-            'Đã trả lời ' + filled.filter(Boolean).length + ' / ' + filled.length + ' câu trong phần này';
-        const dots = meter.querySelector('.answer-dots');
-        if (dots.children.length !== filled.length) {
-            dots.replaceChildren(...filled.map(() => document.createElement('i')));
-        }
-        filled.forEach((done, i) => dots.children[i].classList.toggle('filled', done));
+    function overallAnswerRatio() {
+        const allQs = activeSteps()
+            .filter(step => step.classList.contains('question-step'))
+            .flatMap(step => questionsIn(step));
+        if (!allQs.length) return current === review ? 1 : 0.1;
+        const done = allQs.filter(q => answersOf(q).length > 0).length;
+        return Math.min(1, Math.max(0.08, done / allQs.length));
     }
+
+    function updateSproutGraphic(ratio) {
+        if (!progressSprout) return;
+        const stem = progressSprout.querySelector('.ps-stem');
+        const leafL = progressSprout.querySelector('.ps-leaf-l');
+        const leafR = progressSprout.querySelector('.ps-leaf-r');
+        const flower = progressSprout.querySelector('.ps-flower');
+        const stemScale = 0.25 + ratio * 0.75;
+        const leafLScale = ratio > 0.12 ? Math.min(1, (ratio - 0.12) / 0.4) : 0;
+        const leafRScale = ratio > 0.28 ? Math.min(1, (ratio - 0.28) / 0.4) : 0;
+        const flowerScale = ratio > 0.62 ? Math.min(1, (ratio - 0.62) / 0.38) : 0;
+        if (stem) stem.style.transform = `scaleY(${stemScale.toFixed(2)})`;
+        if (leafL) { leafL.style.transform = `scale(${leafLScale.toFixed(2)})`; leafL.style.opacity = leafLScale > 0.05 ? '1' : '0'; }
+        if (leafR) { leafR.style.transform = `scale(${leafRScale.toFixed(2)})`; leafR.style.opacity = leafRScale > 0.05 ? '1' : '0'; }
+        if (flower) { flower.style.transform = `scale(${flowerScale.toFixed(2)})`; flower.style.opacity = flowerScale > 0.05 ? '1' : '0'; }
+    }
+
+    function syncScaleTrails(scope = form) {
+        scope.querySelectorAll('.scale-options').forEach(group => {
+            const labels = [...group.querySelectorAll('.choice')];
+            const checkedIdx = labels.findIndex(label => label.querySelector('input:checked'));
+            labels.forEach((label, idx) => {
+                label.classList.toggle('is-lit', checkedIdx >= 0 && idx <= checkedIdx);
+            });
+        });
+    }
+
+    form.querySelectorAll('.scale-options').forEach(group => {
+        const labels = [...group.querySelectorAll('.choice')];
+        labels.forEach((label, hoverIdx) => {
+            label.addEventListener('pointerenter', () => {
+                labels.forEach((item, idx) => item.classList.toggle('is-lit', idx <= hoverIdx));
+            });
+        });
+        group.addEventListener('pointerleave', () => syncScaleTrails(group.parentElement));
+    });
+
+    function syncAnsweredCards() {
+        questionsIn(current).forEach(question => {
+            if (!question.classList.contains('question')) return;
+            question.classList.toggle('is-answered', answersOf(question).length > 0);
+        });
+    }
+
+    function stepRequiredComplete(step) {
+        const qs = questionsIn(step);
+        if (!qs.length) return false;
+        return qs.every(question => !question.hasAttribute('data-required') || answersOf(question).length > 0);
+    }
+
+    function updateProgressMood(position, total) {
+        const pct = Math.round((position / total) * 100);
+        if (progressPercent) progressPercent.textContent = pct + '%';
+        if (!progressCheer) return;
+        if (current === review) {
+            progressCheer.textContent = 'Chỉ còn bước kiểm tra và gửi!';
+        } else if (position === 1) {
+            progressCheer.textContent = 'Sẵn sàng khởi đầu';
+        } else if (pct >= 75) {
+            progressCheer.textContent = 'Sắp hoàn thành rồi';
+        } else if (pct >= 50) {
+            progressCheer.textContent = 'Đã qua nửa chặng đường';
+        } else {
+            progressCheer.textContent = 'Tiến độ đang rất tốt';
+        }
+    }
+
+    function updateMeter() {
+        syncAnsweredCards();
+        syncScaleTrails(current);
+        const ratio = current === review ? 1 : overallAnswerRatio();
+        updateSproutGraphic(ratio);
+        window.BeMam3D?.setGrowth(ratio);
+        meter.hidden = !current.classList.contains('question-step');
+        if (!meter.hidden) {
+            const filled = questionsIn(current).map(question => answersOf(question).length > 0);
+            meter.querySelector('[data-section-count]').textContent =
+                'Đã trả lời ' + filled.filter(Boolean).length + ' / ' + filled.length + ' câu trong phần này';
+            const dots = meter.querySelector('.answer-dots');
+            if (dots.children.length !== filled.length) {
+                dots.replaceChildren(...filled.map(() => document.createElement('i')));
+            }
+            filled.forEach((done, i) => dots.children[i].classList.toggle('filled', done));
+        }
+
+        if (current !== review && stepRequiredComplete(current)) {
+            if (!stepReadyNotified.has(current)) {
+                stepReadyNotified.add(current);
+                next.classList.remove('is-ready');
+                void next.offsetWidth;
+                next.classList.add('is-ready');
+            }
+        } else {
+            stepReadyNotified.delete(current);
+            next.classList.remove('is-ready');
+        }
+    }
+
+    // Subtle live character counter for text & paragraph answers
+    form.querySelectorAll('textarea[maxlength], input[type="text"][maxlength]').forEach(field => {
+        const max = Number(field.getAttribute('maxlength'));
+        if (!max) return;
+        const counter = document.createElement('p');
+        counter.className = 'char-counter';
+        counter.hidden = true;
+        field.insertAdjacentElement('afterend', counter);
+        const refresh = () => {
+            const len = field.value.length;
+            counter.hidden = len === 0;
+            counter.textContent = len.toLocaleString('vi-VN') + ' / ' + max.toLocaleString('vi-VN') + ' ký tự';
+        };
+        field.addEventListener('input', refresh);
+        refresh();
+    });
+
     form.noValidate = true;
     progress.hidden = false;
 
@@ -131,6 +247,7 @@
         const sectionNumber = available.filter(item => item.classList.contains('question-step')).indexOf(current) + 1;
         const title = section ? 'Phần '+sectionNumber : current.dataset.title;
         progressText.textContent = 'Bước '+position+' / '+available.length+' · '+title;
+        updateProgressMood(position, available.length);
         const bar = progress.querySelector('progress');
         bar.max = available.length;
         bar.value = position;
@@ -190,6 +307,7 @@
         const available = activeSteps();
         const following = available[available.indexOf(current) + 1];
         show(following, following.querySelector('h2'));
+        window.BeMam3D?.reactStepComplete(following === review ? 1 : overallAnswerRatio());
     });
 
     back.addEventListener('click', () => {
@@ -204,6 +322,12 @@
         updateMeter();
         const question = event.target.closest('[data-question]');
         if (question?.querySelector('[aria-invalid="true"]')) setQuestionError(question, validationMessage(question));
+
+        // Mỗi câu hỏi chỉ cho Bé Mầm nhảy mừng đúng 1 lần khi mới hoàn thành (đổi đáp án không nhảy lại)
+        if (question && question.classList.contains('question') && !answeredTracker.has(question) && answersOf(question).length > 0) {
+            answeredTracker.add(question);
+            window.BeMam3D?.reactAnswer(question, overallAnswerRatio());
+        }
     }
     form.addEventListener('input', updateQuestion);
     form.addEventListener('change', updateQuestion);
@@ -239,6 +363,9 @@
     addEventListener('online', () => { networkError.hidden = true; });
 
     updateBranches();
+    form.querySelectorAll('.question[data-question]').forEach(q => {
+        if (answersOf(q).length > 0) answeredTracker.add(q);
+    });
     const invalid = form.querySelector('[data-question]:not([hidden]) [aria-invalid="true"]');
     const start = invalid?.closest('[data-step]') || (form.hasAttribute('data-returned') && serverError ? review : steps[0]);
     show(start, invalid || serverError);
