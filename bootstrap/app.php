@@ -7,7 +7,11 @@ use App\Http\Middleware\AdminSessionMiddleware;
 return Application::configure(basePath: dirname(__DIR__))
  ->withProviders([\App\Providers\ResearchServiceProvider::class])
  ->withRouting(web: __DIR__.'/../routes/google.php', commands: __DIR__.'/../routes/console.php', health: '/up')
- ->withMiddleware(function (Middleware $middleware): void { $middleware->alias(['admin.session'=>AdminSessionMiddleware::class]); $middleware->append(PrivacyHeaders::class); })
+ ->withMiddleware(function (Middleware $middleware): void {
+     $middleware->trustProxies(at: '*');
+     $middleware->alias(['admin.session' => AdminSessionMiddleware::class]);
+     $middleware->append(PrivacyHeaders::class);
+ })
  ->withExceptions(function (Exceptions $exceptions): void {
      $exceptions->dontReport([\App\Exceptions\SettingsStorageException::class]);
      $exceptions->render(function (\App\Exceptions\SettingsStorageException $error, \Illuminate\Http\Request $request) {

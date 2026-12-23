@@ -7,9 +7,9 @@ return [
         'email' => env('ADMIN_EMAIL', 'admin@example.test'),
         'password' => env('ADMIN_PASSWORD', ''),
     ],
-    'settings_file' => storage_path('app/research-settings.json'),
+    'settings_file' => env('RESEARCH_SETTINGS_FILE') ?: storage_path('app/research-settings.json'),
     'connections' => [
-        'metadata_directory' => storage_path('app/private/connection-health'),
+        'metadata_directory' => env('RESEARCH_CONNECTION_METADATA_DIR') ?: storage_path('app/private/connection-health'),
         'stale_seconds' => 300,
         'max_bytes' => 10 * 1024 * 1024,
     ],

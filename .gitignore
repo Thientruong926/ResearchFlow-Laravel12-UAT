@@ -1,7 +1,11 @@
 /vendor
 /.env
+/.env.*
+!/.env.example
 /node_modules
+/bootstrap/cache/*.php
 /storage/logs/*.log
+/storage/app/*.sqlite
 /storage/app/private/*
 !/storage/app/private/.gitkeep
 /storage/app/research-settings.json
@@ -10,13 +14,15 @@
 /storage/app/research-settings.json.backups/
 /storage/framework/views/*.php
 /storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitkeep
 /storage/framework/sessions/*
-/.phpunit.result.cache
+!/storage/framework/sessions/.gitkeep
+/storage/framework/testing/*
+!/storage/framework/testing/.gitkeep
 /database/*.sqlite
-/bootstrap/cache/*.php
 /.phpunit.result.cache
-/storage/framework/views/*.php
-/storage/framework/testing/
+*.bak
+~$*
 
 # Tài liệu kế hoạch nội bộ — không đưa lên repo
 docs/KE_HOACH_QUAN_LY_MUC_4_6.md
