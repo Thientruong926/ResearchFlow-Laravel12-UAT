@@ -36,6 +36,8 @@ services:
       - key: ADMIN_PASSWORD
         sync: false
       - key: GOOGLE_SYNC_ENABLED
-        value: "false"
+        value: "true"
+      - key: RESEARCH_DEMO_MODE
+        value: "true"
       - key: GOOGLE_FORMS_ACCESS_TOKEN
         value: ""

@@ -27,7 +27,7 @@ class GoogleFormsService
             throw new RuntimeException('Phiếu Google Forms chưa được cấu hình đầy đủ.');
         }
 
-        if (app()->isLocal() && ($assignment['demo_mode'] ?? false) === true) {
+        if ((app()->isLocal() || config('research.demo_mode')) && ($assignment['demo_mode'] ?? false) === true) {
             return;
         }
 
@@ -63,7 +63,7 @@ class GoogleFormsService
             throw new RuntimeException('Phiếu Google Forms chưa được đồng bộ đầy đủ.');
         }
 
-        if (app()->isLocal() && ($assignment['demo_mode'] ?? false) === true) {
+        if ((app()->isLocal() || config('research.demo_mode')) && ($assignment['demo_mode'] ?? false) === true) {
             return;
         }
 

@@ -41,6 +41,10 @@ if [ ! -f "${SETTINGS_PATH}" ]; then
         printf '%s' "${RESEARCH_SETTINGS_JSON_BASE64}" | base64 -d > "${SETTINGS_PATH}"
         chmod 600 "${SETTINGS_PATH}"
         echo "Seeded settings from RESEARCH_SETTINGS_JSON_BASE64."
+    elif [ "${RESEARCH_DEMO_MODE:-false}" = "true" ] && [ -f /var/www/html/docker/demo-settings.json ]; then
+        cp /var/www/html/docker/demo-settings.json "${SETTINGS_PATH}"
+        chmod 600 "${SETTINGS_PATH}"
+        echo "Seeded mock demo settings from docker/demo-settings.json."
     fi
 fi
 

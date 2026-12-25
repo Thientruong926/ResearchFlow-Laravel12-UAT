@@ -1,0 +1,216 @@
+{
+  "research": {
+    "title": "Khảo sát ứng dụng công nghệ số trong dạy học",
+    "introduction": "Khảo sát phục vụ nghiên cứu về hoạt động ứng dụng công nghệ số trong dạy học cho sinh viên ngành Giáo dục mầm non tại các trường đại học ở Thành phố Hồ Chí Minh.",
+    "contact_name": "Nhóm nghiên cứu",
+    "contact_email": "research@example.test",
+    "contact_phone": "",
+    "contact_address": "",
+    "consent": "Việc tham gia hoàn toàn tự nguyện. Không nhập họ tên, mã số sinh viên, số điện thoại hoặc thông tin nhận dạng cá nhân."
+  },
+  "schools": [
+    {
+      "code": "SITE_01",
+      "name": "Trường đại học minh họa 01",
+      "targets": {
+        "manager": 10,
+        "lecturer": 30,
+        "student": 100
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "id": "demo-site01-student",
+      "school": "SITE_01",
+      "group": "student",
+      "active": true,
+      "form_id": "demo-form-id",
+      "demo_mode": true,
+      "form_title": "Phiếu khảo sát thử nghiệm (Đầy đủ các dạng câu hỏi)",
+      "form_description": "Bộ câu hỏi mẫu gồm: Radio, Checkbox, Dropdown, Thang đo kiểu Google Form và Tự luận ngắn/dài.",
+      "questions": [
+        {
+          "id": "q_test_1",
+          "entry_id": "100001",
+          "title": "Câu hỏi thử nghiệm 1",
+          "description": "Dạng trắc nghiệm 1 lựa chọn (Radiobox).",
+          "type": "radio",
+          "required": true,
+          "options": [
+            { "value": "Câu trả lời thử nghiệm 1", "label": "Câu trả lời thử nghiệm 1" },
+            { "value": "Câu trả lời thử nghiệm 2", "label": "Câu trả lời thử nghiệm 2" },
+            { "value": "Câu trả lời thử nghiệm 3", "label": "Câu trả lời thử nghiệm 3" },
+            { "value": "Câu trả lời thử nghiệm 4", "label": "Câu trả lời thử nghiệm 4" }
+          ]
+        },
+        {
+          "id": "q_test_2",
+          "entry_id": "100002",
+          "title": "Câu hỏi thử nghiệm 2",
+          "description": "Dạng chọn nhiều đáp án (Checkbox).",
+          "type": "checkbox",
+          "required": true,
+          "options": [
+            { "value": "Câu trả lời thử nghiệm 1", "label": "Câu trả lời thử nghiệm 1" },
+            { "value": "Câu trả lời thử nghiệm 2", "label": "Câu trả lời thử nghiệm 2" },
+            { "value": "Câu trả lời thử nghiệm 3", "label": "Câu trả lời thử nghiệm 3" },
+            { "value": "Câu trả lời thử nghiệm 4", "label": "Câu trả lời thử nghiệm 4" }
+          ]
+        },
+        {
+          "id": "q_test_3",
+          "entry_id": "100003",
+          "title": "Câu hỏi thử nghiệm 3",
+          "description": "Dạng danh sách thả xuống (Dropdown).",
+          "type": "dropdown",
+          "required": true,
+          "options": [
+            { "value": "Câu trả lời thử nghiệm 1", "label": "Câu trả lời thử nghiệm 1" },
+            { "value": "Câu trả lời thử nghiệm 2", "label": "Câu trả lời thử nghiệm 2" },
+            { "value": "Câu trả lời thử nghiệm 3", "label": "Câu trả lời thử nghiệm 3" },
+            { "value": "Câu trả lời thử nghiệm 4", "label": "Câu trả lời thử nghiệm 4" }
+          ]
+        },
+        {
+          "id": "q_test_4",
+          "entry_id": "100004",
+          "title": "Câu hỏi thử nghiệm 4",
+          "description": "Dạng thang đo mức độ 1–5 (Scale kiểu Google Form).",
+          "type": "scale",
+          "required": true,
+          "low_label": "Câu trả lời thử nghiệm (Rất thấp)",
+          "high_label": "Câu trả lời thử nghiệm (Rất cao)",
+          "options": [
+            { "value": "1", "label": "1" },
+            { "value": "2", "label": "2" },
+            { "value": "3", "label": "3" },
+            { "value": "4", "label": "4" },
+            { "value": "5", "label": "5" }
+          ]
+        },
+        {
+          "id": "q_test_5",
+          "entry_id": "100005",
+          "title": "Câu hỏi thử nghiệm 5",
+          "description": "Bảng đánh giá mức độ đồng ý (Likert 1–5) · Tiêu chí 1.",
+          "type": "scale",
+          "required": true,
+          "low_label": "Hoàn toàn không đồng ý",
+          "high_label": "Hoàn toàn đồng ý",
+          "options": [
+            { "value": "1", "label": "1" },
+            { "value": "2", "label": "2" },
+            { "value": "3", "label": "3" },
+            { "value": "4", "label": "4" },
+            { "value": "5", "label": "5" }
+          ]
+        },
+        {
+          "id": "q_test_6",
+          "entry_id": "100006",
+          "title": "Câu hỏi thử nghiệm 6",
+          "description": "Bảng đánh giá mức độ đồng ý (Likert 1–5) · Tiêu chí 2.",
+          "type": "scale",
+          "required": true,
+          "low_label": "Hoàn toàn không đồng ý",
+          "high_label": "Hoàn toàn đồng ý",
+          "options": [
+            { "value": "1", "label": "1" },
+            { "value": "2", "label": "2" },
+            { "value": "3", "label": "3" },
+            { "value": "4", "label": "4" },
+            { "value": "5", "label": "5" }
+          ]
+        },
+        {
+          "id": "q_test_7",
+          "entry_id": "100007",
+          "title": "Câu hỏi thử nghiệm 7",
+          "description": "Dạng tự luận ngắn (1 dòng).",
+          "type": "short_text",
+          "required": true
+        },
+        {
+          "id": "q_test_8",
+          "entry_id": "100008",
+          "title": "Câu hỏi thử nghiệm 8",
+          "description": "Dạng tự luận dài (nhiều dòng).",
+          "type": "paragraph",
+          "required": false
+        },
+        {
+          "id": "q_test_9",
+          "entry_id": "100009",
+          "title": "Câu hỏi thử nghiệm 9",
+          "description": "Dạng trắc nghiệm 1 lựa chọn (Tùy chọn).",
+          "type": "radio",
+          "required": false,
+          "options": [
+            { "value": "Câu trả lời thử nghiệm 1", "label": "Câu trả lời thử nghiệm 1" },
+            { "value": "Câu trả lời thử nghiệm 2", "label": "Câu trả lời thử nghiệm 2" },
+            { "value": "Câu trả lời thử nghiệm 3", "label": "Câu trả lời thử nghiệm 3" }
+          ]
+        },
+        {
+          "id": "q_test_10",
+          "entry_id": "100010",
+          "title": "Câu hỏi thử nghiệm 10",
+          "description": "Dạng chọn nhiều đáp án (Tùy chọn).",
+          "type": "checkbox",
+          "required": false,
+          "options": [
+            { "value": "Câu trả lời thử nghiệm 1", "label": "Câu trả lời thử nghiệm 1" },
+            { "value": "Câu trả lời thử nghiệm 2", "label": "Câu trả lời thử nghiệm 2" },
+            { "value": "Câu trả lời thử nghiệm 3", "label": "Câu trả lời thử nghiệm 3" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "demo-site01-lecturer",
+      "school": "SITE_01",
+      "group": "lecturer",
+      "active": true,
+      "form_id": "demo-form-id",
+      "demo_mode": true,
+      "form_title": "Phiếu khảo sát thử nghiệm · Giảng viên",
+      "form_description": "Phiếu mẫu cho nhóm Giảng viên.",
+      "entries": {
+        "school": "200001",
+        "group": "200002",
+        "use": "200003",
+        "level": "200004",
+        "total": "200005",
+        "digital": "200006",
+        "note": "200007"
+      }
+    },
+    {
+      "id": "demo-site01-manager",
+      "school": "SITE_01",
+      "group": "manager",
+      "active": true,
+      "form_id": "demo-form-id",
+      "demo_mode": true,
+      "form_title": "Phiếu khảo sát thử nghiệm · Cán bộ quản lý",
+      "form_description": "Phiếu mẫu cho nhóm Cán bộ quản lý.",
+      "entries": {
+        "school": "300001",
+        "group": "300002",
+        "use": "300003",
+        "level": "300004",
+        "total": "300005",
+        "digital": "300006",
+        "note": "300007"
+      }
+    }
+  ],
+  "sheet_columns": {
+    "timestamp": "Dấu thời gian",
+    "school": "Mã trường",
+    "group": "Nhóm đối tượng"
+  },
+  "_version": 1,
+  "_audit": []
+}

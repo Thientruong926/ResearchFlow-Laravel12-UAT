@@ -48,9 +48,13 @@ Sao chép chuỗi `base64:...` để dán vào biến `APP_KEY` trên Render.
    LOG_CHANNEL=stderr
    ADMIN_EMAIL=email-cua-ban
    ADMIN_PASSWORD=mat-khau-manh-12-ky-tu-tro-len
-   GOOGLE_SYNC_ENABLED=false
+   GOOGLE_SYNC_ENABLED=true
+   RESEARCH_DEMO_MODE=true
    GOOGLE_FORMS_ACCESS_TOKEN=
    ```
+
+> **Chế độ Mock Demo (`RESEARCH_DEMO_MODE=true`):**
+> Khi bật `RESEARCH_DEMO_MODE=true` và chưa có Secret File / Persistent Disk, container tự nạp dữ liệu mẫu từ `docker/demo-settings.json` (3 phiếu mẫu: Sinh viên, Giảng viên, CBQL) và cho phép gửi thử qua trang Cảm ơn `/thank-you` mà không gửi lên Google Forms thật. Khi chuyển sang thu thập thật, đổi `RESEARCH_DEMO_MODE=false` và nạp cấu hình thật qua Secret File hoặc `/admin/settings`.
 
 ---
 
